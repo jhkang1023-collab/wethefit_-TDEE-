@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#E8637A">
+<title>위더핏PT · 식품 & 간편식 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#E8637A;--teal:#5BBFB5;--dark:#1c1c2e;--gray:#6b7280;--gl:#f3f4f6;--bd:#e5e7eb;--blue:#3b82f6;--orange:#f97316;--purple:#a855f7;--green:#22c55e;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:'Noto Sans KR',sans-serif;background:var(--gl);color:var(--dark);-webkit-font-smoothing:antialiased;}
+#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto;background:var(--gl);}
+
+/* 헤더 */
+.hdr{flex-shrink:0;background:linear-gradient(120deg,var(--pink) 0%,#c84d67 55%,var(--teal) 100%);padding:12px 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(232,99,122,.3);}
+.hdr-logo{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.hdr-logo .ico{width:32px;height:32px;background:rgba(255,255,255,.22);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.hdr-logo h1{font-size:14px;font-weight:900;color:#fff;letter-spacing:-.3px;}
+.hdr-logo p{font-size:10px;color:rgba(255,255,255,.8);font-weight:300;}
+.hdr-srch{flex:1;position:relative;}
+.hdr-srch input{width:100%;padding:7px 10px 7px 28px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.38);border-radius:18px;color:#fff;font-size:13px;font-family:'Noto Sans KR',sans-serif;outline:none;}
+.hdr-srch input::placeholder{color:rgba(255,255,255,.6);}
+.hdr-srch input:focus{background:rgba(255,255,255,.3);border-color:#fff;}
+.hdr-srch .si{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;pointer-events:none;}
+
+/* 검색 알림 */
+.srch-notice{flex-shrink:0;display:none;background:#fef3c7;border-bottom:1px solid #fcd34d;padding:6px 14px;font-size:12px;color:#78350f;text-align:center;}
+
+/* 대분류 탭 */
+.mtabs{flex-shrink:0;display:flex;background:#fff;border-bottom:2px solid var(--bd);box-shadow:0 1px 5px rgba(0,0,0,.05);}
+.mtab{flex:1;padding:10px 2px 9px;text-align:center;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .16s;user-select:none;position:relative;}
+.mtab .mi{font-size:17px;display:block;margin-bottom:2px;}
+.mtab .ml{font-size:11px;font-weight:700;color:var(--gray);}
+.mtab .mc{position:absolute;top:5px;right:5px;font-size:9px;font-weight:800;padding:1px 4px;border-radius:7px;background:var(--gl);color:var(--gray);}
+.mtab[data-m="탄수화물"].on{border-color:var(--blue);}
+.mtab[data-m="탄수화물"].on .ml{color:var(--blue);}
+.mtab[data-m="탄수화물"].on .mc{background:#dbeafe;color:var(--blue);}
+.mtab[data-m="단백질"].on{border-color:var(--orange);}
+.mtab[data-m="단백질"].on .ml{color:var(--orange);}
+.mtab[data-m="단백질"].on .mc{background:#ffedd5;color:var(--orange);}
+.mtab[data-m="지방"].on{border-color:var(--purple);}
+.mtab[data-m="지방"].on .ml{color:var(--purple);}
+.mtab[data-m="지방"].on .mc{background:#ede9fe;color:var(--purple);}
+.mtab[data-m="간편식"].on{border-color:var(--pink);}
+.mtab[data-m="간편식"].on .ml{color:var(--pink);}
+.mtab[data-m="간편식"].on .mc{background:#fde8ec;color:var(--pink);}
+
+/* 소분류 */
+.sub-bar{flex-shrink:0;background:#fff;border-bottom:1px solid var(--bd);overflow-x:auto;white-space:nowrap;padding:7px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.sub-bar::-webkit-scrollbar{display:none;}
+.sub-bar button{display:inline-block;padding:5px 12px;margin-right:5px;border-radius:18px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--bd);background:#fff;color:var(--gray);font-family:'Noto Sans KR',sans-serif;transition:all .14s;white-space:nowrap;}
+.sub-bar button.ac-c{background:#eff6ff;border-color:var(--blue);color:var(--blue);}
+.sub-bar button.ac-p{background:#fff7ed;border-color:var(--orange);color:var(--orange);}
+.sub-bar button.ac-f{background:#faf5ff;border-color:var(--purple);color:var(--purple);}
+.sub-bar button.ac-cv{background:#fde8ec;border-color:var(--pink);color:var(--pink);}
+
+/* 스크롤 바디 */
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 18px;}
+
+/* 섹션 헤더 */
+.sh{display:flex;align-items:center;gap:6px;padding:6px 9px;border-radius:7px;margin:12px 0 7px;font-size:12px;font-weight:800;}
+.sh:first-child{margin-top:0;}
+.sh-c{background:#dbeafe;color:#1d4ed8;}.sh-p{background:#ffedd5;color:#c2410c;}.sh-f{background:#ede9fe;color:#7c3aed;}.sh-d{background:#fef9c3;color:#a16207;}.sh-v{background:#dcfce7;color:#166534;}
+
+/* 카드 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+@media(min-width:360px){.grid{grid-template-columns:1fr 1fr 1fr;}}
+.fc{background:#fff;border:1.5px solid var(--bd);border-radius:13px;padding:11px 9px;cursor:pointer;position:relative;overflow:hidden;transition:transform .14s;}
+.fc:active{transform:scale(.95);}
+.fc.hl-c{border-color:#93c5fd;background:#f0f8ff;}.fc.hl-p{border-color:#fdba74;background:#fff9f5;}.fc.hl-f{border-color:#c4b5fd;background:#f8f4ff;}
+.fc-bdg{position:absolute;top:6px;right:6px;font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;}
+.fc-bdg.best{background:#dcfce7;color:#15803d;}.fc-bdg.good{background:#fef9c3;color:#a16207;}
+.fc-nm{font-size:12px;font-weight:800;margin-bottom:2px;line-height:1.3;padding-right:34px;}
+.fc-pt{font-size:10px;color:var(--gray);margin-bottom:6px;}
+.fc-bar{display:flex;height:4px;border-radius:2px;overflow:hidden;gap:1px;margin-bottom:6px;}
+.fc-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.tg{font-size:10px;font-weight:700;padding:2px 5px;border-radius:3px;}
+.tg.c{background:#eff6ff;color:var(--blue);}.tg.p{background:#fff7ed;color:var(--orange);}.tg.f{background:#faf5ff;color:var(--purple);}.tg.k{background:#f0fdf4;color:#15803d;}
+
+/* 팁 */
+.tip{margin-top:14px;background:#fff;border-radius:13px;border:1px solid var(--bd);overflow:hidden;}
+.tip-h{padding:11px 13px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;}
+.tip-b{padding:11px 13px;font-size:12px;color:var(--gray);line-height:1.85;}
+.tip-b b{color:var(--dark);}
+
+/* 빈화면 */
+.empty{text-align:center;padding:44px 20px;color:var(--gray);}
+.empty .ei{font-size:40px;margin-bottom:8px;}
+
+/* 모달 */
+.mo-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:300;align-items:flex-end;justify-content:center;}
+.mo-ov.open{display:flex;animation:moFi .2s ease;}
+.mo-sh{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom,18px);max-height:82vh;overflow-y:auto;animation:moUp .25s cubic-bezier(.34,1.4,.64,1);}
+.mo-drag{width:36px;height:4px;background:var(--bd);border-radius:2px;margin:9px auto 0;}
+.mo-hd{padding:13px 16px 11px;border-bottom:1px solid var(--bd);}
+.mo-ti{font-size:17px;font-weight:900;display:flex;align-items:center;flex-wrap:wrap;gap:5px;}
+.mo-su{font-size:11px;color:var(--gray);margin-top:2px;}
+.mo-bd{padding:14px 16px;}
+.mo-r4{display:flex;gap:7px;margin-bottom:11px;}
+.mib{flex:1;border-radius:10px;padding:9px 5px;text-align:center;}
+.mib .l{font-size:10px;color:var(--gray);font-weight:600;margin-bottom:2px;}
+.mib .v{font-size:18px;font-weight:900;}
+.mib .u{font-size:9px;color:var(--gray);}
+.mic{background:#eff6ff;}.mic .v{color:var(--blue);}
+.mip{background:#fff7ed;}.mip .v{color:var(--orange);}
+.mif{background:#faf5ff;}.mif .v{color:var(--purple);}
+.mik{background:#f0fdf4;}.mik .v{color:#15803d;}
+.mo-bar{display:flex;height:7px;border-radius:3px;overflow:hidden;gap:2px;margin-bottom:5px;}
+.mo-bl{display:flex;justify-content:space-between;font-size:10px;font-weight:700;margin-bottom:12px;}
+.mo-note{background:var(--gl);border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.75;color:#374151;}
+.mo-calc{margin-top:12px;border:1px solid var(--bd);border-radius:11px;overflow:hidden;}
+.mo-ch{background:var(--gl);padding:7px 13px;font-size:12px;font-weight:700;color:var(--gray);border-bottom:1px solid var(--bd);}
+.mo-cr{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;border-bottom:1px solid var(--bd);font-size:12px;}
+.mo-cr:last-child{border-bottom:none;}
+.mo-cr .pt{color:var(--gray);font-size:11px;}
+.mo-cr .mc{display:flex;gap:6px;font-size:11px;font-weight:700;}
+
+/* 스플래시 */
+.sp{position:fixed;inset:0;background:linear-gradient(135deg,var(--pink),#c84d67 50%,var(--teal));display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;transition:opacity .3s,transform .3s;}
+.sp.gone{opacity:0;transform:scale(1.03);pointer-events:none;}
+.sp .si{font-size:56px;margin-bottom:12px;}
+.sp h2{color:#fff;font-size:21px;font-weight:900;}
+.sp p{color:rgba(255,255,255,.8);font-size:12px;margin-top:4px;}
+.dots{margin-top:30px;display:flex;gap:6px;}
+.dots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);animation:dp 1.2s ease-in-out infinite;}
+.dots span:nth-child(2){animation-delay:.2s;}.dots span:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,100%{background:rgba(255,255,255,.3);transform:scale(.8);}50%{background:#fff;transform:scale(1.1);}}
+@keyframes moFi{from{opacity:0;}to{opacity:1;}}
+@keyframes moUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+
+.mtab[data-m="간편식"].on{border-color:var(--pink);}
+.mtab[data-m="간편식"].on .ml{color:var(--pink);}
+.mtab[data-m="간편식"].on .mc{background:#fde8ec;color:var(--pink);}
+.sh-cv1{background:#fde8ec;color:#c2405a;}
+.sh-cv2{background:#fff7ed;color:#c2410c;}
+.sh-cv3{background:#eff6ff;color:#1d4ed8;}
+.sh-cv4{background:#ede9fe;color:#7c3aed;}
+.sh-cv5{background:#dcfce7;color:#15803d;}
+.fc-note{font-size:10px;color:var(--gray);margin-top:5px;line-height:1.5;}
+.fc-brand{font-size:10px;color:var(--gray);margin-bottom:1px;}
+.fc-where{font-size:10px;color:var(--teal);font-weight:700;margin-top:3px;}
+.cv-guide{background:#fff;border-radius:13px;border:1px solid var(--bd);overflow:hidden;margin-top:14px;}
+.cv-guide-h{padding:11px 13px;border-bottom:1px solid var(--bd);font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;}
+.cv-guide-row{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.cv-guide-col{padding:10px 12px;font-size:11px;line-height:1.85;color:var(--gray);}
+.cv-guide-col:first-child{border-right:1px solid var(--bd);}
+.cv-guide-col b{color:var(--dark);}
+.cv-sort-bar{display:flex;align-items:center;gap:7px;padding:7px 10px;background:#fff;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.cv-sort-bar label{font-size:12px;color:var(--gray);font-weight:600;}
+.cv-sort-bar select{padding:4px 8px;border:1.5px solid var(--bd);border-radius:10px;font-size:12px;font-family:inherit;outline:none;background:#fff;color:var(--dark);}
+.cv-count{font-size:11px;color:var(--gray);margin-left:auto;}
+</style>
+</head>
+<body>
+
+<div class="sp" id="sp">
+  <div class="si">🥗</div>
+  <h2>위더핏PT</h2>
+  <p>식품 & 간편식 가이드</p>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">
+      <div class="ico">💪</div>
+      <div><h1>위더핏PT</h1><p>식품 & 간편식 가이드</p></div>
+    </div>
+    <div class="hdr-srch">
+      <span class="si">🔍</span>
+      <input type="text" id="SI" placeholder="식품 검색..." oninput="onS()">
+    </div>
+  </div>
+
+  <div class="srch-notice" id="SN"></div>
+
+  <div class="mtabs">
+    <div class="mtab on" data-m="탄수화물" onclick="swM('탄수화물',this)">
+      <span class="mi">🌾</span><span class="ml">탄수화물</span><span class="mc" id="c-탄수화물">-</span>
+    </div>
+    <div class="mtab" data-m="단백질" onclick="swM('단백질',this)">
+      <span class="mi">🥩</span><span class="ml">단백질</span><span class="mc" id="c-단백질">-</span>
+    </div>
+    <div class="mtab" data-m="지방" onclick="swM('지방',this)">
+      <span class="mi">🥑</span><span class="ml">지방·채소</span><span class="mc" id="c-지방">-</span>
+    </div>
+    <div class="mtab" data-m="간편식" onclick="swM('간편식',this)">
+      <span class="mi">🛒</span><span class="ml">간편식</span><span class="mc" id="c-간편식">36</span>
+    </div>
+  </div>
+
+  <div class="sub-bar" id="SB"></div>
+  <div class="body" id="BD"></div>
+</div>
+
+<div class="mo-ov" id="MO" onclick="cMo(event)">
+  <div class="mo-sh" id="MS"><div class="mo-drag"></div><div id="MC"></div></div>
+</div>
+
+<script>
+var FD=[
+  {n:'쌀밥',pt:'100g',m:'탄수화물',s:'곡류·밥류',c:33,p:2.0,f:0.2,k:142,no:'GI 72 · 혈당이 빠르게 올라요. 현미밥이나 잡곡밥으로 바꾸는 걸 추천해요.'},
+  {n:'현미밥',pt:'100g',m:'탄수화물',s:'곡류·밥류',c:33,p:2.2,f:0.7,k:150,no:'GI 55 · 식이섬유 풍부. 혈당을 천천히 올리고 포만감이 오래 지속돼요.',r:'good'},
+  {n:'잡곡밥',pt:'100g',m:'탄수화물',s:'곡류·밥류',c:31,p:2.5,f:0.5,k:142,no:'GI 낮음 · 보리+현미+콩 혼합. 혈당 관리에 가장 좋은 밥이에요.',r:'best'},
+  {n:'오트밀',pt:'건조 40g 기준',m:'탄수화물',s:'곡류·밥류',c:27,p:5.1,f:2.7,k:152,no:'GI 55 · β-글루칸이 포만감을 오래 지속시켜요. 아침 식사로 최적.',r:'best'},
+  {n:'퀴노아',pt:'조리 후 100g',m:'탄수화물',s:'곡류·밥류',c:22,p:4.4,f:2.0,k:123,no:'완전 단백질 포함 · 글루텐 프리 · 철분·마그네슘 풍부.'},
+  {n:'통밀식빵',pt:'100g (약 2.5장)',m:'탄수화물',s:'빵·면류',c:45,p:7.7,f:2.7,k:247,no:'GI 51 · 흰빵 대신 선택하면 식이섬유를 더 많이 섭취할 수 있어요.',r:'good'},
+  {n:'통밀파스타',pt:'조리 후 100g',m:'탄수화물',s:'빵·면류',c:21,p:4.2,f:0.8,k:109,no:'GI 42 · 일반 파스타보다 혈당이 안정적이에요.'},
+  {n:'베이글',pt:'100g',m:'탄수화물',s:'빵·면류',c:49,p:7.8,f:1.6,k:241,no:'탄수화물이 높아요. 1개(약 130g) 섭취 시 탄수화물 약 63g. 양 조절 필요.'},
+  {n:'고구마',pt:'100g',m:'탄수화물',s:'감자·고구마',c:30,p:1.4,f:0.1,k:126,no:'GI 54 · 베타카로틴·식이섬유 풍부. 다이어트 식단의 단골 탄수화물.',r:'best'},
+  {n:'감자',pt:'100g',m:'탄수화물',s:'감자·고구마',c:20,p:1.9,f:0.1,k:85,no:'칼륨 풍부. 조리법에 따라 GI가 달라요 (찐<구운<튀긴).'},
+  {n:'단호박',pt:'조리 후 100g',m:'탄수화물',s:'감자·고구마',c:9,p:0.7,f:0.1,k:40,no:'GI 45 · 비타민A·C 풍부. 저칼로리 탄수화물원.',r:'good'},
+  {n:'바나나',pt:'중형 1개 (120g)',m:'탄수화물',s:'과일류',c:27,p:1.3,f:0.3,k:107,no:'칼륨 풍부. 운동 전후 빠른 에너지 보충에 적합.'},
+  {n:'사과',pt:'중형 1개 (200g)',m:'탄수화물',s:'과일류',c:26,p:0.5,f:0.3,k:108,no:'펙틴(수용성 식이섬유) · 항산화 물질 풍부. 저GI 과일.'},
+  {n:'블루베리',pt:'100g',m:'탄수화물',s:'과일류',c:14,p:0.7,f:0.3,k:57,no:'안토시아닌 · 항산화 최강. 인슐린 감수성 개선에도 도움.',r:'best'},
+  {n:'딸기',pt:'100g',m:'탄수화물',s:'과일류',c:7.7,p:0.7,f:0.3,k:32,no:'비타민C 58mg. 저칼로리·저탄수화물 과일.',r:'good'},
+  {n:'오렌지',pt:'중형 1개 (180g)',m:'탄수화물',s:'과일류',c:21,p:1.4,f:0.2,k:85,no:'비타민C 풍부. 철분 흡수를 2~3배 높여줘요.'},
+  {n:'렌틸콩',pt:'조리 후 100g',m:'탄수화물',s:'콩·두류',c:20,p:9.0,f:0.4,k:116,no:'GI 29 · 식이섬유 8g · 단백질까지 풍부. 최고의 복합 영양 탄수화물.',r:'best'},
+  {n:'병아리콩',pt:'조리 후 100g',m:'탄수화물',s:'콩·두류',c:27,p:8.9,f:2.6,k:164,no:'포만감 오래 지속. 철분·식이섬유 풍부.',r:'good'},
+  {n:'검은콩',pt:'조리 후 100g',m:'탄수화물',s:'콩·두류',c:22,p:8.9,f:0.5,k:132,no:'안토시아닌·이소플라본 풍부. 단백질과 탄수화물을 동시에 보충.'},
+  {n:'닭가슴살',pt:'100g',m:'단백질',s:'닭·가금류',c:0,p:22,f:1.5,k:105,no:'저지방 고단백의 대표. 다이어트·벌크업 모두 1순위.',r:'best'},
+  {n:'닭다리살',pt:'100g',m:'단백질',s:'닭·가금류',c:0,p:18,f:8,k:150,no:'가슴살보다 맛이 풍부. 지방이 다소 높으니 구이·찜으로 조리 권장.'},
+  {n:'닭안심',pt:'100g',m:'단백질',s:'닭·가금류',c:0,p:23,f:1.2,k:109,no:'단백질 함량이 가슴살보다 높고 식감이 부드러워요.',r:'best'},
+  {n:'소고기 우둔살',pt:'100g',m:'단백질',s:'소고기',c:0,p:22,f:5.5,k:142,no:'헴철분·아연 풍부. 적혈구 생성·면역 강화에 도움.',r:'good'},
+  {n:'소고기 등심',pt:'100g',m:'단백질',s:'소고기',c:0,p:20,f:14,k:210,no:'맛이 풍부하지만 지방이 높아요. 외식 시 소량 섭취 권장.'},
+  {n:'소고기 안심',pt:'100g',m:'단백질',s:'소고기',c:0,p:21,f:8,k:163,no:'소고기 부위 중 상대적으로 저지방. 운동하는 분께 추천.'},
+  {n:'돼지 앞다리',pt:'100g',m:'단백질',s:'돼지고기',c:0,p:20,f:8.2,k:154,no:'비타민B1 풍부. 에너지 대사를 도와줘요.'},
+  {n:'돼지 안심',pt:'100g',m:'단백질',s:'돼지고기',c:0,p:22,f:3.5,k:122,no:'돼지고기 부위 중 가장 저지방. 고단백으로 운동인에게 추천.',r:'good'},
+  {n:'연어',pt:'100g',m:'단백질',s:'생선·해산물',c:0,p:21,f:12,k:191,no:'오메가3 EPA/DHA 풍부. 항염증·근육 회복 촉진. 주 2회 이상 권장.',r:'best'},
+  {n:'고등어',pt:'100g',m:'단백질',s:'생선·해산물',c:0,p:18,f:14,k:202,no:'오메가3 DHA 풍부. 뇌 건강·심혈관 건강에 탁월.'},
+  {n:'대구살',pt:'100g',m:'단백질',s:'생선·해산물',c:0,p:19.5,f:0.7,k:84,no:'초저지방·고단백. 칼로리 낮아 다이어트 식단에 최적.',r:'best'},
+  {n:'참치(인워터)',pt:'100g',m:'단백질',s:'생선·해산물',c:0,p:17,f:1,k:77,no:'간편하고 저렴한 고단백 식품. 기름 아닌 물에 담긴 제품으로 선택하세요.',r:'good'},
+  {n:'새우',pt:'100g',m:'단백질',s:'생선·해산물',c:0.9,p:18,f:1.1,k:85,no:'저칼로리·아연·셀레늄 풍부. 다양한 조리 가능.',r:'good'},
+  {n:'오징어',pt:'100g',m:'단백질',s:'생선·해산물',c:0.8,p:18,f:1,k:84,no:'저지방 고단백. 타우린이 풍부해 피로 회복에 도움.'},
+  {n:'달걀(전체)',pt:'100g (약 1.7개)',m:'단백질',s:'달걀',c:0.7,p:12.5,f:8.6,k:132,no:'완전 단백질·비타민D·콜린 풍부. 가장 완벽한 영양 식품 중 하나.',r:'best'},
+  {n:'달걀 흰자',pt:'100g (약 3개)',m:'단백질',s:'달걀',c:0.4,p:11.0,f:0.1,k:48,no:'순수 단백질원. 지방·칼로리를 최소화하고 싶을 때 활용.',r:'good'},
+  {n:'달걀 노른자',pt:'100g (약 5개)',m:'단백질',s:'달걀',c:1.5,p:13.5,f:22.0,k:275,no:'비타민D·E·콜린 풍부. 지용성 비타민 흡수를 도와요. 1일 1~2개 권장.'},
+  {n:'두부(단단)',pt:'100g',m:'단백질',s:'식물성',c:2,p:8,f:4.5,k:76,no:'칼슘·이소플라본 풍부. 식물성 단백질의 대표 식품.',r:'good'},
+  {n:'두부(연두부)',pt:'100g',m:'단백질',s:'식물성',c:1.9,p:6,f:3,k:56,no:'소화 흡수가 좋아요. 위장이 약한 분이나 고령자에게 적합.'},
+  {n:'에다마메',pt:'100g',m:'단백질',s:'식물성',c:8.9,p:11,f:5,k:121,no:'완전 아미노산·비타민K 포함. 식물성 단백질 중 가장 완전한 식품.',r:'good'},
+  {n:'템페',pt:'100g',m:'단백질',s:'식물성',c:9,p:18,f:11,k:193,no:'발효 대두. 비타민B12·프로바이오틱스 풍부. 장 건강에도 유익.'},
+  {n:'그릭요거트',pt:'100g',m:'단백질',s:'유제품',c:4.7,p:9,f:0.4,k:59,no:'프로바이오틱스·고단백·저칼로리. 간식으로도 최적.',r:'best'},
+  {n:'코티지치즈',pt:'100g',m:'단백질',s:'유제품',c:3.4,p:11,f:4.3,k:98,no:'카세인 단백질 위주. 천천히 소화되어 자기 전 섭취하면 야간 근육 회복에 도움.'},
+  {n:'저지방 우유',pt:'200ml',m:'단백질',s:'유제품',c:9.6,p:6.8,f:3.2,k:94,no:'칼슘·비타민D 풍부. 뼈 건강·근육 회복 지원. 운동 후 섭취 추천.'},
+  {n:'아몬드',pt:'15개 (약 20g)',m:'지방',s:'견과류',c:3.5,p:3.8,f:9.8,k:117,no:'비타민E·마그네슘. 1회 15개(20g) 권장. 포만감 지속·혈당 안정화.',r:'best'},
+  {n:'호두',pt:'3알 (약 15g)',m:'지방',s:'견과류',c:2.2,p:2.3,f:9.2,k:98,no:'오메가3 ALA 풍부. 1회 3알(15g) 권장. 뇌 건강·항산화.',r:'good'},
+  {n:'캐슈넛',pt:'10알 (약 15g)',m:'지방',s:'견과류',c:4.5,p:2.6,f:6.2,k:87,no:'마그네슘·아연 풍부. 탄수화물이 상대적으로 높아 소량 섭취 권장.'},
+  {n:'피스타치오',pt:'20알 (약 15g)',m:'지방',s:'견과류',c:4,p:3,f:7,k:89,no:'루테인·항산화 물질. 혈당 관리에 도움.'},
+  {n:'땅콩',pt:'1큰술 (약 15g)',m:'지방',s:'견과류',c:2.5,p:3.8,f:7.5,k:90,no:'비타민B3·단백질 포함. 알레르기 여부 확인 후 섭취.'},
+  {n:'올리브오일',pt:'1큰술 (10g)',m:'지방',s:'식물성 오일',c:0,p:0,f:9.9,k:89,no:'올레산 풍부. 심혈관 건강·항염증. 요리·샐러드 드레싱에 적극 활용하세요.',r:'best'},
+  {n:'들기름',pt:'1큰술 (10g)',m:'지방',s:'식물성 오일',c:0,p:0,f:9.8,k:88,no:'오메가3 ALA 함량 국내 최고. 나물 무침에 활용하세요.',r:'good'},
+  {n:'코코넛오일',pt:'1큰술 (10g)',m:'지방',s:'식물성 오일',c:0,p:0,f:9.9,k:90,no:'MCT 지방산. 포화지방이 높으므로 1회 1큰술 이내 사용 권장.'},
+  {n:'아보카도',pt:'1/2개 (약 80g)',m:'지방',s:'아보카도',c:6.8,p:1.6,f:11.2,k:128,no:'단불포화지방·칼륨·식이섬유. 가장 완벽한 건강 지방원.',r:'best'},
+  {n:'버터',pt:'1작은술 (5g)',m:'지방',s:'동물성 지방',c:0,p:0.1,f:4.1,k:37,no:'포화지방 높음. 소량 사용 권장. 요리 풍미 목적으로만 활용.'},
+  {n:'브로콜리',pt:'100g',m:'지방',s:'저칼로리 채소',c:6.6,p:2.8,f:0.4,k:34,no:'비타민C·K·항산화. 매 끼니 곁들이면 포만감↑ 칼로리↓.',r:'best'},
+  {n:'시금치',pt:'100g',m:'지방',s:'저칼로리 채소',c:3.6,p:2.9,f:0.4,k:23,no:'철분·엽산·항산화. 동물성 단백질과 함께 먹으면 철분 흡수가 높아져요.'},
+  {n:'오이',pt:'100g',m:'지방',s:'저칼로리 채소',c:3.6,p:0.7,f:0.1,k:16,no:'수분 97% · 초저칼로리. 식사 전 먹으면 과식 방지 효과.',r:'good'},
+  {n:'파프리카',pt:'100g',m:'지방',s:'저칼로리 채소',c:6,p:1,f:0.3,k:30,no:'비타민C 149mg (오렌지의 2배). 항산화 최강 채소.'},
+  {n:'애호박',pt:'100g',m:'지방',s:'저칼로리 채소',c:3.5,p:1.2,f:0.3,k:20,no:'비타민C·칼슘 풍부. 소화가 잘 돼 저녁 식단에 특히 좋아요.'},
+  {n:'양상추',pt:'100g',m:'지방',s:'저칼로리 채소',c:2.9,p:1.4,f:0.2,k:16,no:'수분 96% · 초저칼로리. 쌈·샐러드로 부피 있는 식사 만들기에 활용.'},
+  {n:'당근',pt:'100g',m:'지방',s:'저칼로리 채소',c:10,p:0.9,f:0.2,k:41,no:'베타카로틴 → 비타민A. 지용성이라 기름과 함께 조리하면 흡수율 ↑'}
+];
+
+var CFG={
+  '탄수화물':{ic:'🌾',ac:'ac-c',subs:['전체','곡류·밥류','빵·면류','감자·고구마','과일류','콩·두류'],
+    tip:'에너지의 주 공급원이에요. 뇌와 근육의 연료 역할을 해요.<br><br>정제 탄수화물(흰쌀밥·흰빵·과자) 대신 <b>복합탄수화물(잡곡밥·고구마·오트밀)</b>을 선택하면 혈당이 안정되고 포만감이 오래 지속돼요.<br><br><b>권장 비율: 하루 총 칼로리의 40~50%</b>'},
+  '단백질':{ic:'🥩',ac:'ac-p',subs:['전체','닭·가금류','소고기','돼지고기','생선·해산물','달걀','식물성','유제품'],
+    tip:'근육을 만들고 유지하는 핵심 영양소예요.<br><br><b>체중 1kg당 1.6~2.2g</b> 섭취를 권장해요. 4~5시간마다 균등하게 나눠 먹는 게 효과적이에요. 운동 후 <b>30분 이내</b>에 단백질을 챙기세요.<br><br><b>권장 비율: 하루 총 칼로리의 30~35%</b>'},
+  '지방':{ic:'🥑',ac:'ac-f',subs:['전체','견과류','식물성 오일','아보카도','동물성 지방','저칼로리 채소'],
+    tip:'호르몬 생성과 지용성 비타민(A·D·E·K) 흡수에 꼭 필요해요.<br><br>포화지방보다 <b>불포화지방(올리브오일·견과류·아보카도)</b>을 우선 선택하세요. 지방은 칼로리가 높으므로 소량씩 섭취해요.<br><br><b>권장 비율: 하루 총 칼로리의 20~30%</b>'}
+};
+
+var SHM={'곡류·밥류':'sh-c','빵·면류':'sh-c','감자·고구마':'sh-c','과일류':'sh-c','콩·두류':'sh-c',
+  '닭·가금류':'sh-p','소고기':'sh-p','돼지고기':'sh-p','생선·해산물':'sh-p','달걀':'sh-p','식물성':'sh-p','유제품':'sh-d',
+  '견과류':'sh-f','식물성 오일':'sh-f','아보카도':'sh-f','동물성 지방':'sh-f','저칼로리 채소':'sh-v'};
+
+var cM='탄수화물', cS='전체';
+
+window.addEventListener('load',function(){
+  ['탄수화물','단백질','지방'].forEach(function(m){
+    document.getElementById('c-'+m).textContent=FD.filter(function(f){return f.m===m;}).length;
+  });
+  rSubs(); rList();
+  setTimeout(function(){var s=document.getElementById('sp');s.classList.add('gone');setTimeout(function(){s.style.display='none';},300);},900);
+});
+
+function swM(macro,el){
+  cM=macro;cS='전체';
+  document.querySelectorAll('.mtab').forEach(function(t){t.classList.remove('on');});
+  el.classList.add('on');
+  document.getElementById('SI').value='';
+  document.getElementById('SN').style.display='none';
+  if(macro==='간편식'){
+    document.getElementById('SB').innerHTML='';
+    rCV();
+  }else{
+    rSubs();rList();
+  }
+  document.getElementById('BD').scrollTop=0;
+}
+
+function rSubs(){
+  var cfg=CFG[cM];
+  document.getElementById('SB').innerHTML=cfg.subs.map(function(s){
+    return '<button class="'+(s===cS?cfg.ac:'')+'" onclick="sSub(\''+encodeURIComponent(s)+'\',this)">'+s+'</button>';
+  }).join('');
+}
+
+function sSub(es,el){
+  var s=decodeURIComponent(es);cS=s;
+  var cfg=CFG[cM];
+  document.querySelectorAll('.sub-bar button').forEach(function(b){b.className=b.textContent.trim()===s?cfg.ac:'';});
+  rList();document.getElementById('BD').scrollTop=0;
+}
+
+function onS(){
+  if(cM==='간편식'){cvFilter();return;}
+  var q=document.getElementById('SI').value.trim().toLowerCase();
+  var n=document.getElementById('SN');
+  if(q){
+    var res=FD.filter(function(f){return f.n.toLowerCase().includes(q)||f.s.toLowerCase().includes(q)||f.no.toLowerCase().includes(q);});
+    n.style.display='block';n.textContent='🔍 "'+q+'" 검색 결과 '+res.length+'개';
+    rCards(res);
+  }else{n.style.display='none';rList();}
+}
+
+function rList(){
+  var q=document.getElementById('SI').value.trim();if(q){onS();return;}
+  var list=FD.filter(function(f){return f.m===cM;});
+  if(cS!=='전체'){list=list.filter(function(f){return f.s===cS;});rCards(list);return;}
+  var grp={};
+  list.forEach(function(f){if(!grp[f.s])grp[f.s]=[];grp[f.s].push(f);});
+  var h='';
+  Object.keys(grp).forEach(function(sub){
+    h+='<div class="sh '+(SHM[sub]||'sh-c')+'">'+CFG[cM].ic+' '+sub+'</div><div class="grid">';
+    grp[sub].forEach(function(f){h+=cH(f);});
+    h+='</div>';
+  });
+  h+=tipH(cM);
+  document.getElementById('BD').innerHTML=h;
+}
+
+function rCards(list){
+  if(!list.length){document.getElementById('BD').innerHTML='<div class="empty"><div class="ei">🔍</div><p>검색 결과가 없어요</p></div>';return;}
+  var h='<div class="grid">';
+  list.forEach(function(f){h+=cH(f);});
+  h+='</div>';
+  document.getElementById('BD').innerHTML=h;
+}
+
+function cH(f){
+  var t=f.c*4+f.p*4+f.f*9,cp=t>0?Math.round(f.c*4/t*100):0,pp=t>0?Math.round(f.p*4/t*100):0,fp=t>0?Math.round(f.f*9/t*100):0;
+  var hl=f.r?' hl-'+(f.m==='탄수화물'?'c':f.m==='단백질'?'p':'f'):'';
+  var bdg=f.r==='best'?'<div class="fc-bdg best">★ 강추</div>':f.r==='good'?'<div class="fc-bdg good">✓ 추천</div>':'';
+  return '<div class="fc'+hl+'" onclick="oMo(\''+encodeURIComponent(f.n)+'\')">'
+    +bdg+'<div class="fc-nm">'+f.n+'</div><div class="fc-pt">'+f.pt+'</div>'
+    +'<div class="fc-bar"><div style="flex:'+cp+';background:var(--blue)"></div><div style="flex:'+pp+';background:var(--orange)"></div><div style="flex:'+fp+';background:var(--purple)"></div></div>'
+    +'<div class="fc-tags"><span class="tg c">탄 '+f.c+'g</span><span class="tg p">단 '+f.p+'g</span><span class="tg f">지 '+f.f+'g</span><span class="tg k">'+f.k+'kcal</span></div>'
+    +'</div>';
+}
+
+function tipH(m){
+  var cfg=CFG[m];
+  return '<div class="tip"><div class="tip-h">'+cfg.ic+' '+m+'란?</div><div class="tip-b">'+cfg.tip+'</div></div>';
+}
+
+function oMo(en){
+  var name=decodeURIComponent(en);
+  var f=FD.find(function(x){return x.n===name;});if(!f)return;
+  var t=f.c*4+f.p*4+f.f*9,cp=t>0?Math.round(f.c*4/t*100):0,pp=t>0?Math.round(f.p*4/t*100):0,fp=t>0?Math.round(f.f*9/t*100):0;
+  var bdg=f.r==='best'?'<span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;">★ 강추</span>'
+    :f.r==='good'?'<span style="background:#fef9c3;color:#a16207;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;">✓ 추천</span>':'';
+  var rows=[{l:'50g',x:0.5},{l:'100g',x:1},{l:'150g',x:1.5},{l:'200g',x:2}].map(function(r){
+    return '<div class="mo-cr"><span class="pt">'+r.l+'</span><div class="mc">'
+      +'<span style="color:var(--blue)">탄 '+Math.round(f.c*r.x*10)/10+'g</span>'
+      +'<span style="color:var(--orange)">단 '+Math.round(f.p*r.x*10)/10+'g</span>'
+      +'<span style="color:var(--purple)">지 '+Math.round(f.f*r.x*10)/10+'g</span>'
+      +'<span style="color:#15803d">'+Math.round(f.k*r.x)+'kcal</span>'
+      +'</div></div>';
+  }).join('');
+  document.getElementById('MC').innerHTML=
+    '<div class="mo-hd"><div class="mo-ti">'+f.n+' '+bdg+'</div><div class="mo-su">'+f.m+' · '+f.s+' · '+f.pt+'</div></div>'
+    +'<div class="mo-bd">'
+    +'<div class="mo-r4">'
+    +'<div class="mib mic"><div class="l">탄수화물</div><div class="v">'+f.c+'</div><div class="u">g</div></div>'
+    +'<div class="mib mip"><div class="l">단백질</div><div class="v">'+f.p+'</div><div class="u">g</div></div>'
+    +'<div class="mib mif"><div class="l">지방</div><div class="v">'+f.f+'</div><div class="u">g</div></div>'
+    +'<div class="mib mik"><div class="l">칼로리</div><div class="v">'+f.k+'</div><div class="u">kcal</div></div>'
+    +'</div>'
+    +'<div class="mo-bar"><div style="flex:'+cp+';background:var(--blue)"></div><div style="flex:'+pp+';background:var(--orange)"></div><div style="flex:'+fp+';background:var(--purple)"></div></div>'
+    +'<div class="mo-bl"><span style="color:var(--blue)">탄수화물 '+cp+'%</span><span style="color:var(--orange)">단백질 '+pp+'%</span><span style="color:var(--purple)">지방 '+fp+'%</span></div>'
+    +'<div class="mo-note">'+f.no.replace(/✅ 강추|✅ 추천/g,'').trim()+'</div>'
+    +'<div class="mo-calc"><div class="mo-ch">📊 중량별 영양소 계산기</div>'+rows+'</div>'
+    +'</div>';
+  document.getElementById('MO').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function cMo(e){
+  if(e&&e.target!==document.getElementById('MO'))return;
+  document.getElementById('MO').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+var _sy=0;
+document.getElementById('MS').addEventListener('touchstart',function(e){_sy=e.touches[0].clientY;},{passive:true});
+document.getElementById('MS').addEventListener('touchend',function(e){if(e.changedTouches[0].clientY-_sy>65)cMo();},{passive:true});
+
+// ══════════════════════════════
+//  간편식 데이터 & 렌더링
+// ══════════════════════════════
+var CV=[
+  {id:1,cat:'볶음밥·도시락',brand:'잇메이트',name:'닭가슴살 볶음밥',prot:20,cal:340,carb:42,fat:7,na:580,where:'랭킹닭컴·쿠팡',stars:5,rec:'best',tag:'판매 1위',note:'랭킹닭컴 볶음밥 카테고리 1위. 가성비 최강. 냉동 보관 후 전자레인지 3분.'},
+  {id:2,cat:'볶음밥·도시락',brand:'허닭',name:'닭가슴살 곤약 볶음밥',prot:17,cal:240,carb:28,fat:5,na:620,where:'쿠팡·마켓컬리',stars:4,rec:'good',tag:'저칼로리',note:'곤약 함유로 칼로리 낮음. 다이어트 초기 적합.'},
+  {id:3,cat:'볶음밥·도시락',brand:'맛있닭',name:'다이어트 도시락',prot:23,cal:380,carb:40,fat:8,na:650,where:'랭킹닭컴·쿠팡',stars:5,rec:'best',tag:'완벽한 한끼',note:'볶음밥+닭가슴살+채소 반찬 구성. 탄단지 균형 잡힌 완전한 한 끼.'},
+  {id:4,cat:'볶음밥·도시락',brand:'바르닭',name:'직화 볶음밥',prot:19,cal:320,carb:38,fat:7,na:600,where:'쿠팡',stars:4,rec:'good',tag:'불맛',note:'직화 공법으로 불맛 살아있음. 식감이 좋아 지속 섭취 가능.'},
+  {id:5,cat:'볶음밥·도시락',brand:'하림',name:'IFF 닭가슴살 도시락',prot:22,cal:350,carb:35,fat:6,na:540,where:'쿠팡·마켓컬리',stars:4,rec:'good',tag:'저나트륨',note:'나트륨이 상대적으로 낮은 편. 원물 닭가슴살 사용.'},
+  {id:6,cat:'볶음밥·도시락',brand:'굽네',name:'직화 치킨 도시락',prot:24,cal:390,carb:41,fat:9,na:680,where:'쿠팡',stars:4,rec:'good',tag:'고단백',note:'치킨 전문 브랜드 노하우. 단백질 함량 높음.'},
+  {id:7,cat:'만두·김밥',brand:'맛있닭',name:'닭가슴살 한끼만두',prot:26,cal:290,carb:22,fat:7,na:570,where:'랭킹닭컴·쿠팡',stars:5,rec:'best',tag:'단백질 최고',note:'만두 제품 중 단백질 함량 1위. 한 팩 26g. 에어프라이어 8분.'},
+  {id:8,cat:'만두·김밥',brand:'11팩토리',name:'굴림만두',prot:18,cal:220,carb:16,fat:8,na:490,where:'마켓컬리',stars:4,rec:'good',tag:'얇은피',note:'얇은 피로 탄수화물 최소화. 저탄수 지향 시 추천.'},
+  {id:9,cat:'만두·김밥',brand:'바르다김선생',name:'저당 키토 김밥',prot:15,cal:270,carb:18,fat:10,na:520,where:'마켓컬리',stars:4,rec:'good',tag:'키토',note:'계란 지단 위주. 일반 김밥 대비 탄수화물 40% 감소.'},
+  {id:10,cat:'만두·김밥',brand:'바르닭',name:'닭가슴살 곤약 김밥',prot:15,cal:230,carb:20,fat:5,na:480,where:'쿠팡',stars:3,rec:'',tag:'저칼로리',note:'곤약으로 칼로리 낮춤. 전자레인지 3분.'},
+  {id:11,cat:'만두·김밥',brand:'잇메이트',name:'삼각 주먹밥',prot:11,cal:220,carb:32,fat:4,na:450,where:'랭킹닭컴',stars:3,rec:'',tag:'간편 휴대',note:'편의점 주먹밥 대비 단백질 높고 나트륨 낮음.'},
+  {id:12,cat:'만두·김밥',brand:'하림',name:'치킨 만두',prot:20,cal:270,carb:24,fat:8,na:510,where:'쿠팡·마켓컬리',stars:4,rec:'good',tag:'고단백',note:'닭가슴살 속재료 비중 높음. 일반 만두 대비 단백질 2배.'},
+  {id:13,cat:'닭가슴살',brand:'한끼통살',name:'그릴드 소스 닭가슴살',prot:22,cal:150,carb:4,fat:3,na:580,where:'쿠팡',stars:5,rec:'best',tag:'소스 트렌드',note:'소스 닭가슴살 카테고리 선두. 허니머스타드·스리라차 등.'},
+  {id:14,cat:'닭가슴살',brand:'굽네',name:'닭가슴살 큐브',prot:18,cal:120,carb:2,fat:3,na:390,where:'쿠팡',stars:4,rec:'good',tag:'저나트륨',note:'나트륨 낮은 편. 매콤청양·허니갈릭 등.'},
+  {id:15,cat:'닭가슴살',brand:'하림',name:'IFF 블랙페퍼 닭가슴살',prot:23,cal:130,carb:1,fat:2,na:360,where:'쿠팡·마켓컬리',stars:5,rec:'best',tag:'원물 No.1',note:'부드러운 원물 닭가슴살. 단백질 높고 나트륨 최저.'},
+  {id:16,cat:'닭가슴살',brand:'잇메이트',name:'닭가슴살 스테이크',prot:21,cal:140,carb:3,fat:3,na:420,where:'랭킹닭컴·쿠팡',stars:4,rec:'good',tag:'두툼한 식감',note:'두툼하게 잘라 스테이크처럼 조리. 포만감 높음.'},
+  {id:17,cat:'닭가슴살',brand:'사세',name:'닭가슴살 한입 큐브',prot:17,cal:110,carb:2,fat:2,na:340,where:'쿠팡·이마트',stars:4,rec:'good',tag:'편의점 판매',note:'편의점에서도 구매 가능. 샐러드·볶음에 바로 활용.'},
+  {id:18,cat:'닭가슴살',brand:'맛있닭',name:'훈제 닭가슴살',prot:24,cal:160,carb:3,fat:4,na:500,where:'랭킹닭컴·쿠팡',stars:5,rec:'best',tag:'고단백',note:'훈제 향이 고소함 더함. 샌드위치·샐러드 활용 최적.'},
+  {id:19,cat:'음료·쉐이크',brand:'CJ 얼티브',name:'프로틴 맛밤/초코',prot:21,cal:170,carb:14,fat:4,na:140,where:'마켓컬리·쿠팡',stars:5,rec:'best',tag:'맛 1위',note:'밤의 고소한 맛. 저당·고단백. 출근길 아침 대용.'},
+  {id:20,cat:'음료·쉐이크',brand:'셀렉스',name:'프로틴 드링크',prot:16,cal:130,carb:6,fat:2,na:180,where:'쿠팡·마켓컬리',stars:4,rec:'good',tag:'WPI단백질',note:'WPI 사용으로 유당불내증 있어도 가능.'},
+  {id:21,cat:'음료·쉐이크',brand:'테이크핏',name:'맥스 프로틴',prot:21,cal:160,carb:10,fat:3,na:150,where:'마켓컬리',stars:4,rec:'good',tag:'깔끔한맛',note:'깔끔한 단맛. 인공감미료 최소화. 운동 후 최적.'},
+  {id:22,cat:'음료·쉐이크',brand:'보디나인',name:'프로틴 쉐이크',prot:25,cal:180,carb:9,fat:3,na:160,where:'쿠팡',stars:4,rec:'good',tag:'고단백 RTD',note:'RTD 제품 중 단백질 함량 높은 편. 초코·바닐라.'},
+  {id:23,cat:'음료·쉐이크',brand:'매일유업',name:'셀렉스 코어 프로틴',prot:20,cal:190,carb:12,fat:5,na:130,where:'편의점·쿠팡',stars:4,rec:'good',tag:'편의점 구매',note:'편의점에서도 쉽게 구매. 접근성 최고.'},
+  {id:24,cat:'음료·쉐이크',brand:'뉴트리라이트',name:'올 플랜트 프로틴',prot:18,cal:140,carb:8,fat:3,na:120,where:'쿠팡',stars:4,rec:'good',tag:'식물성',note:'완두+브라운라이스 식물성 단백질. 유제품 못 드시는 분.'},
+  {id:25,cat:'프로틴바·스낵',brand:'퀘스트',name:'프로틴바',prot:21,cal:200,carb:22,fat:8,na:250,where:'쿠팡·마켓컬리',stars:5,rec:'best',tag:'미국 1위',note:'미국 프로틴바 1위. 순탄수화물 낮음.'},
+  {id:26,cat:'프로틴바·스낵',brand:'커클랜드(코스트코)',name:'프로틴바',prot:21,cal:210,carb:24,fat:7,na:230,where:'코스트코·쿠팡',stars:5,rec:'best',tag:'가성비 1위',note:'압도적 가성비. 20개 묶음 구매 시 개당 약 1,500원.'},
+  {id:27,cat:'프로틴바·스낵',brand:'신타6',name:'프로틴 크리스피',prot:20,cal:230,carb:26,fat:8,na:260,where:'쿠팡',stars:4,rec:'good',tag:'과자식감',note:'과자 같은 바삭한 식감. 식단 중 과자 대체재.'},
+  {id:28,cat:'프로틴바·스낵',brand:'오리온 단백질바',name:'프로틴바 초코',prot:15,cal:195,carb:20,fat:8,na:180,where:'편의점·쿠팡',stars:4,rec:'good',tag:'국산 편의점',note:'편의점 구매 가능. 달콤한 초코 맛.'},
+  {id:29,cat:'프로틴바·스낵',brand:'롤링주서리',name:'그래놀라 프로틴바',prot:12,cal:180,carb:22,fat:6,na:140,where:'마켓컬리',stars:3,rec:'',tag:'천연재료',note:'귀리·견과류 천연재료. 화학첨가물 없음.'},
+  {id:30,cat:'프로틴바·스낵',brand:'맛있닭',name:'닭가슴살 육포',prot:25,cal:130,carb:6,fat:2,na:680,where:'랭킹닭컴·쿠팡',stars:4,rec:'good',tag:'고단백 스낵',note:'단백질 함량 최고. 나트륨 다소 높으나 고단백 스낵으로 최적.'},
+  {id:31,cat:'즉석식품',brand:'CJ 햇반',name:'현미밥',prot:3,cal:210,carb:46,fat:1,na:0,where:'마트·쿠팡·편의점',stars:5,rec:'best',tag:'탄수화물',note:'전자레인지 2분. 무나트륨. 닭가슴살+채소와 완전한 식사 가능.'},
+  {id:32,cat:'즉석식품',brand:'CJ 햇반',name:'잡곡밥',prot:4,cal:200,carb:44,fat:1,na:0,where:'마트·쿠팡·편의점',stars:5,rec:'best',tag:'저GI',note:'현미밥보다 GI 낮음. 식이섬유 풍부.'},
+  {id:33,cat:'즉석식품',brand:'동원',name:'양반 닭가슴살 죽',prot:10,cal:180,carb:28,fat:3,na:520,where:'마트·편의점·쿠팡',stars:4,rec:'good',tag:'아침 대용',note:'위장 약할 때·아침 식욕 없을 때 추천.'},
+  {id:34,cat:'즉석식품',brand:'비비고',name:'닭가슴살 곤약면',prot:14,cal:120,carb:12,fat:2,na:480,where:'쿠팡·마트',stars:4,rec:'good',tag:'저칼로리',note:'곤약면으로 포만감 높고 칼로리 낮음. 다이어트 긴급 투입용.'},
+  {id:35,cat:'즉석식품',brand:'풀무원',name:'두부 한끼',prot:12,cal:140,carb:6,fat:7,na:380,where:'마트·편의점·쿠팡',stars:4,rec:'good',tag:'식물성단백',note:'부드러운 두부 + 소스. 포장 뜯으면 바로 섭취.'},
+  {id:36,cat:'즉석식품',brand:'삼양',name:'단백질 닭가슴살 라면',prot:18,cal:330,carb:40,fat:8,na:890,where:'편의점·쿠팡',stars:3,rec:'',tag:'나트륨주의',note:'라면 중 단백질 높음. 국물은 반만 먹기 권장.'}
+];
+
+var CV_CATS=['전체','볶음밥·도시락','만두·김밥','닭가슴살','음료·쉐이크','프로틴바·스낵','즉석식품'];
+var CV_CAT_COLORS={
+  '볶음밥·도시락':{bg:'#fde8ec',c:'#c2405a'},
+  '만두·김밥':{bg:'#fff7ed',c:'#c2410c'},
+  '닭가슴살':{bg:'#ffedd5',c:'#c2410c'},
+  '음료·쉐이크':{bg:'#eff6ff',c:'#1d4ed8'},
+  '프로틴바·스낵':{bg:'#ede9fe',c:'#7c3aed'},
+  '즉석식품':{bg:'#dcfce7',c:'#15803d'}
+};
+var cvCat='전체';
+
+function rCV(){
+  // 소분류바 — 기존 sub-bar 스타일 그대로
+  var cats=['전체','볶음밥·도시락','만두·김밥','닭가슴살','음료·쉐이크','프로틴바·스낵','즉석식품'];
+  document.getElementById('SB').innerHTML=cats.map(function(c){
+    return '<button class="'+(c===cvCat?'ac-cv':'')+'" onclick="setCVCat(\''+encodeURIComponent(c)+'\',this)">'+c+'</button>';
+  }).join('');
+  document.getElementById('SN').style.display='none';
+  cvRender();
+}
+
+function setCVCat(ec,el){
+  cvCat=decodeURIComponent(ec);
+  document.querySelectorAll('.sub-bar button').forEach(function(b){b.className=b.textContent.trim()===cvCat?'ac-cv':'';});
+  document.getElementById('BD').scrollTop=0;
+  cvRender();
+}
+
+function cvFilter(){
+  cvRender();
+}
+
+function cvRender(){
+  var q=(document.getElementById('SI').value||'').trim().toLowerCase();
+  var sortEl=document.getElementById('cv-sort-sel');
+  var sort=sortEl?sortEl.value:'default';
+  var n=document.getElementById('SN');
+
+  var list=CV.filter(function(p){
+    var catOk=cvCat==='전체'||p.cat===cvCat;
+    var qOk=!q||p.name.toLowerCase().includes(q)||p.brand.toLowerCase().includes(q)||p.note.toLowerCase().includes(q);
+    return catOk&&qOk;
+  });
+
+  if(q){n.style.display='block';n.textContent='🔍 "'+q+'" 간편식 검색 결과 '+list.length+'개';}
+  else n.style.display='none';
+
+  if(sort==='prot') list=list.slice().sort(function(a,b){return b.prot-a.prot;});
+  else if(sort==='cal') list=list.slice().sort(function(a,b){return a.cal-b.cal;});
+  else if(sort==='star') list=list.slice().sort(function(a,b){return b.stars-a.stars;});
+  else list=list.slice().sort(function(a,b){
+    var ra=a.rec==='best'?2:a.rec==='good'?1:0, rb=b.rec==='best'?2:b.rec==='good'?1:0;
+    return rb-ra||b.prot-a.prot;
+  });
+
+  var h='';
+
+  // 정렬 바 (상단 고정)
+  h+='<div class="cv-sort-bar">';
+  h+='<label>정렬</label>';
+  h+='<select id="cv-sort-sel" onchange="cvRender()">';
+  h+='<option value="default">추천순</option>';
+  h+='<option value="prot">단백질 높은순</option>';
+  h+='<option value="cal">칼로리 낮은순</option>';
+  h+='<option value="star">별점순</option>';
+  h+='</select>';
+  h+='<span class="cv-count">'+list.length+'개 제품</span>';
+  h+='</div>';
+
+  if(!list.length){
+    h+='<div class="empty"><div class="ei">🔍</div><p>검색 결과가 없어요</p></div>';
+    document.getElementById('BD').innerHTML=h;return;
+  }
+
+  var SH_MAP={
+    '볶음밥·도시락':'sh-cv1','만두·김밥':'sh-cv1',
+    '닭가슴살':'sh-cv2',
+    '음료·쉐이크':'sh-cv3',
+    '프로틴바·스낵':'sh-cv4',
+    '즉석식품':'sh-cv5'
+  };
+  var IC_MAP={
+    '볶음밥·도시락':'🍱','만두·김밥':'🥟','닭가슴살':'🍗',
+    '음료·쉐이크':'🥤','프로틴바·스낵':'🍫','즉석식품':'🍜'
+  };
+
+  if(cvCat==='전체'){
+    var grp={};
+    list.forEach(function(p){if(!grp[p.cat])grp[p.cat]=[];grp[p.cat].push(p);});
+    Object.keys(grp).forEach(function(cat){
+      h+='<div class="sh '+(SH_MAP[cat]||'sh-c')+'">'+(IC_MAP[cat]||'🛒')+' '+cat+'</div>';
+      h+='<div class="grid">';
+      grp[cat].forEach(function(p){h+=cvCardH(p);});
+      h+='</div>';
+    });
+  }else{
+    h+='<div class="grid">';
+    list.forEach(function(p){h+=cvCardH(p);});
+    h+='</div>';
+  }
+
+  // 구매 가이드
+  h+='<div class="cv-guide">';
+  h+='<div class="cv-guide-h">💡 현명한 간편식 선택법</div>';
+  h+='<div class="cv-guide-row">';
+  h+='<div class="cv-guide-col"><b>✅ 이런 제품 선택하세요</b><br>단백질 <b>15g 이상</b><br>나트륨 <b>600mg 이하</b><br>포화지방 <b>5g 이하</b><br>첨가당 <b>5g 이하</b></div>';
+  h+='<div class="cv-guide-col"><b>🛍 추천 구매처</b><br><b>랭킹닭컴</b> 닭가슴살·도시락<br><b>쿠팡 로켓</b> 빠른 배송<br><b>마켓컬리</b> 프리미엄<br><b>편의점</b> 삶은달걀·요거트</div>';
+  h+='</div></div>';
+
+  document.getElementById('BD').innerHTML=h;
+  // 정렬 select 값 유지
+  if(sort!=='default'){var sel=document.getElementById('cv-sort-sel');if(sel)sel.value=sort;}
+}
+
+function cvCardH(p){
+  // 기존 fc 카드와 완전히 동일한 구조
+  var bdg=p.rec==='best'?'<div class="fc-bdg best">★ 강추</div>':p.rec==='good'?'<div class="fc-bdg good">✓ 추천</div>':'';
+  var hl=p.rec?' hl-'+(p.cat==='닭가슴살'||p.cat==='만두·김밥'||p.cat==='볶음밥·도시락'?'p':p.cat==='즉석식품'?'c':'f'):'';
+  // 탄단지 비율 바
+  var t=p.carb*4+p.prot*4+p.fat*9||1;
+  var cp=Math.round(p.carb*4/t*100),pp=Math.round(p.prot*4/t*100),fp=100-cp-pp;
+  var stars='★'.repeat(p.stars)+'☆'.repeat(5-p.stars);
+  return '<div class="fc'+hl+'" onclick="oCVMo('+p.id+')">'
+    +bdg
+    +'<div class="fc-brand">'+p.brand+'</div>'
+    +'<div class="fc-nm">'+p.name+'</div>'
+    +'<div class="fc-pt">1회 제공량 기준</div>'
+    +'<div class="fc-bar"><div style="flex:'+cp+';background:var(--blue)"></div><div style="flex:'+pp+';background:var(--orange)"></div><div style="flex:'+fp+';background:var(--purple)"></div></div>'
+    +'<div class="fc-tags"><span class="tg p">단 '+p.prot+'g</span><span class="tg k">'+p.cal+'kcal</span><span class="tg c">탄 '+p.carb+'g</span><span class="tg f">지 '+p.fat+'g</span></div>'
+    +'<div class="fc-where">🛍 '+p.where+'</div>'
+    +'</div>';
+}
+
+function oCVMo(id){
+  var p=CV.find(function(x){return x.id===id;});if(!p)return;
+  var bdg=p.rec==='best'?'<span style="background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;">★ 강추</span>'
+    :p.rec==='good'?'<span style="background:#fef9c3;color:#a16207;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;">✓ 추천</span>':'';
+  var t=p.carb*4+p.prot*4+p.fat*9||1;
+  var cp=Math.round(p.carb*4/t*100),pp=Math.round(p.prot*4/t*100),fp=100-cp-pp;
+  var stars='★'.repeat(p.stars)+'☆'.repeat(5-p.stars);
+  document.getElementById('MC').innerHTML=
+    '<div class="mo-hd">'
+    +'<div class="mo-ti">'+p.name+' '+bdg+'</div>'
+    +'<div class="mo-su">'+p.cat+' · '+p.brand+' · '+p.where+'</div>'
+    +'</div>'
+    +'<div class="mo-bd">'
+    +'<div class="mo-r4">'
+    +'<div class="mib mip"><div class="l">단백질</div><div class="v">'+p.prot+'</div><div class="u">g</div></div>'
+    +'<div class="mib mik"><div class="l">칼로리</div><div class="v">'+p.cal+'</div><div class="u">kcal</div></div>'
+    +'<div class="mib mic"><div class="l">탄수화물</div><div class="v">'+p.carb+'</div><div class="u">g</div></div>'
+    +'<div class="mib mif"><div class="l">지방</div><div class="v">'+p.fat+'</div><div class="u">g</div></div>'
+    +'</div>'
+    +'<div class="mo-bar"><div style="flex:'+cp+';background:var(--blue)"></div><div style="flex:'+pp+';background:var(--orange)"></div><div style="flex:'+fp+';background:var(--purple)"></div></div>'
+    +'<div class="mo-bl"><span style="color:var(--blue)">탄수화물 '+cp+'%</span><span style="color:var(--orange)">단백질 '+pp+'%</span><span style="color:var(--purple)">지방 '+fp+'%</span></div>'
+    +'<div class="mo-note"><div style="color:var(--orange);font-size:12px;font-weight:700;margin-bottom:6px;">'+stars+'</div>'
+    +'<div style="margin-bottom:8px;">'+p.note+'</div>'
+    +'<div style="font-size:11px;color:var(--gray);padding-top:8px;border-top:1px solid var(--bd);">나트륨: '+p.na+'mg &nbsp;·&nbsp; 구매처: '+p.where+'</div>'
+    +'</div>'
+    +'</div>';
+  document.getElementById('MO').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+</script>
+</body>
+</html>
